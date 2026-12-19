@@ -381,7 +381,9 @@ Test UI (step 4b, plan in `docs/test-ui.md`):
   `app.css`. All API calls go through `apiBase` in `app.js`.
 - The page uses POST streams for new turns and approval continuations. It
   parses fragmented UTF-8 SSE with `sse.js`, renders text and tool activity
-  as it arrives, and fetches history on page reload or error recovery.
+  as it arrives, and reconciles saved history after each stream and on page
+  reload. If expiry or eviction reset the conversation, stale messages and
+  their per-turn status lines are discarded.
 - The page picks a new conversation's `thread_id` itself
   (`crypto.randomUUID()`), so a first turn that the server saved but answered
   with an error (`502`, `504`) still shows up. Error responses carry no

@@ -249,6 +249,10 @@ async function refreshHistory({ isNew = false } = {}) {
       return;
     }
     const body = await response.json();
+    // Expiry, eviction, or a server restart can reset a thread while the
+    // page is open. Discard status lines indexed into the previous history.
+    const savedHumanCount = body.messages.filter((message) => message.type === "human").length;
+    if (savedHumanCount < humanCount()) turnInfo.clear();
     history = body.messages;
     pendingActions = body.pending_actions ?? [];
   } catch {
@@ -362,8 +366,10 @@ async function send(text) {
   if (info.data) saveThreadId(info.data.thread_id);
 
   if (!info.accepted) history = history.filter((message) => message !== pending);
-  if (info.error && info.accepted) await refreshHistory({ isNew });
-  const saved = humanCount() > before;
+  if (info.accepted) await refreshHistory({ isNew });
+  // A successful terminal event confirms a saved turn even if reconciliation
+  // replaced a longer, expired conversation with a single fresh turn.
+  const saved = humanCount() > 0 && (Boolean(info.data) || humanCount() > before);
   if (saved) addTurnInfo(humanCount() - 1, info);
   if (info.error) {
     // A saved turn already shows its status line; don't repeat it.
@@ -389,7 +395,7 @@ async function decide(approved, note) {
   );
   info.label = approved ? "Approved" : "Rejected";
 
-  if (info.error) await refreshHistory();
+  await refreshHistory();
   addTurnInfo(humanCount() - 1, info);
   if (info.error) notice = { text: info.error, info: null };
   renderTranscript();

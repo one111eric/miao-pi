@@ -221,7 +221,8 @@ Design, decisions, and known limits are in `docs/sandbox.md`.
 A developer page for trying the agent in a browser. It streams reply text,
 tool calls and results as they arrive, and shows each turn's status, request
 id, and duration. Saved history is loaded when reopening the page and after
-a stream error. It's off by default; turn it on in `.env`:
+each stream, so expired or evicted conversations do not leave stale messages
+displayed. It's off by default; turn it on in `.env`:
 
 ```env
 DEV_UI_ENABLED=true

@@ -40,7 +40,8 @@ interrupts a tool. Check saved history before repeating a side effect.
 There is no event replay or automatic reconnect. Use `fetch` to consume the
 POST response (browser `EventSource` uses GET). Reload a conversation through
 the existing developer history endpoint when needed. The test page consumes
-the events directly and uses history for reload and error recovery.
+the events directly and reconciles saved history after each stream and on
+reload, discarding stale messages if a conversation expired or was evicted.
 
 Verification:
 
